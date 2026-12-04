@@ -1,10 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { CheckCircle2, MoveHorizontal, ShieldCheck, Wrench } from 'lucide-react';
 
-type VisionMode = 'exploded' | 'compare' | 'finished' | 'blueprint';
+const Bike3DStudio = dynamic(() => import('./Bike3DStudio').then((m) => m.Bike3DStudio), {
+  ssr: false,
+  loading: () => (
+    <div className='aspect-[16/9] w-full rounded-3xl border border-white/12 bg-[#080c14] flex items-center justify-center text-slate-300 text-sm'>
+      Loading 360° interactive Blender 3D studio...
+    </div>
+  ),
+});
+
+type VisionMode = 'studio3d' | 'exploded' | 'compare' | 'finished' | 'blueprint';
 
 interface ExplodedHotspot {
   id: string;
@@ -109,7 +119,7 @@ const BEFORE_URL =
   'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_8761.JPEG-l1RA55MqwmUxyvpnIyaJiNqHzF0e3A.jpeg';
 
 export function VisionShowcase() {
-  const [mode, setMode] = useState<VisionMode>('exploded');
+  const [mode, setMode] = useState<VisionMode>('studio3d');
   const [activeId, setActiveId] = useState<string>('sidecar');
   const [sliderPercent, setSliderPercent] = useState<number>(52);
 
@@ -131,7 +141,7 @@ export function VisionShowcase() {
             </p>
           </div>
 
-          {/* 2x2 balanced grid on mobile, single horizontal capsule on sm+ */}
+          {/* Balanced grid on mobile, single horizontal capsule on sm+ */}
           <div
             role='tablist'
             aria-label='Concept view mode'
@@ -139,6 +149,7 @@ export function VisionShowcase() {
           >
             {(
               [
+                { id: 'studio3d', label: '360° 3D' },
                 { id: 'exploded', label: 'Exploded' },
                 { id: 'compare', label: 'Before & After' },
                 { id: 'finished', label: 'Finished' },
@@ -153,7 +164,7 @@ export function VisionShowcase() {
                   role='tab'
                   aria-selected={selected}
                   onClick={() => setMode(tab.id)}
-                  className={`min-h-[42px] px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all active:scale-95 ${
+                  className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all active:scale-95 ${
                     selected
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'text-slate-300 hover:text-white hover:bg-white/10'
@@ -165,6 +176,9 @@ export function VisionShowcase() {
             })}
           </div>
         </div>
+
+        {/* MODE 0: 360° INTERACTIVE BLENDER-BUILT 3D STUDIO */}
+        {mode === 'studio3d' && <Bike3DStudio />}
 
         {/* MODE 1: PHOTOREAL EXPLODED TEARDOWN WITH INTERACTIVE HOTSPOTS */}
         {mode === 'exploded' && (
