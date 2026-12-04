@@ -1,100 +1,121 @@
 'use client';
 
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
-import { Menu, X, Moon, Sun } from 'lucide-react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Menu, X, Moon, Sun, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { campaign } from '@/config/campaign';
+import { First12Wordmark } from './First12Wordmark';
+
+const emptySubscribe = () => () => {};
 
 export function Header() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+    if (!isMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMenuOpen]);
 
   const navLinks = [
     { label: 'The Bike', href: '#bike' },
-    { label: 'Build Plan', href: '#timeline' },
-    { label: 'Artists', href: '#artists' },
-    { label: 'Donate', href: '#donate' },
+    { label: 'The Vision', href: '#vision' },
+    { label: 'Join the Build', href: '#build' },
+    { label: 'Auction', href: '#auction' },
   ];
 
   return (
-    <header className='sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'>
-      <div className='mx-auto max-w-7xl px-6'>
-        <div className='flex h-16 items-center justify-between'>
-          {/* Logo */}
-          <Link href='#' className='flex items-center gap-2'>
-            <div className='flex items-center justify-center w-8 h-8 rounded-lg bg-accent'>
-              <span className='text-white font-bold text-sm'>NWK</span>
-            </div>
-            <span className='font-bold text-lg text-foreground'>New World Kids</span>
+    <header className='sticky top-0 z-50 w-full border-b border-border/80 bg-background/92 backdrop-blur-md'>
+      <div className='mx-auto max-w-7xl px-4 sm:px-6'>
+        <div className='grid grid-cols-[auto_1fr_auto] h-[76px] items-center gap-4'>
+          {/* Left: FIRST 12 Wordmark */}
+          <Link
+            href='#'
+            aria-label='First 12 by New World Kids — Back to top'
+            className='inline-flex items-center gap-3 min-h-[44px] pr-2 transition-opacity hover:opacity-90'
+          >
+            <First12Wordmark size='sm' />
+            <span className='hidden xl:inline-block pl-3 border-l border-border text-xs font-medium text-muted-foreground'>
+              nwkids.org
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className='hidden md:flex items-center gap-8'>
+          {/* Center: Clean 4-link navigation */}
+          <nav
+            aria-label='Primary'
+            className='hidden md:flex items-center justify-center gap-1'
+          >
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className='text-sm font-medium text-muted-foreground hover:text-foreground transition-colors'
+                className='px-4 py-2 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors whitespace-nowrap'
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right Actions */}
-          <div className='flex items-center gap-4'>
-            {/* Theme Toggle */}
+          {/* Right: Circular theme toggle + sculptural oval Donate CTA */}
+          <div className='flex items-center justify-end gap-2.5'>
             <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className='inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-muted transition-colors'
+              type='button'
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              className='inline-flex items-center justify-center w-11 h-11 rounded-full border border-border bg-surface hover:bg-muted transition-all active:scale-95'
               aria-label='Toggle theme'
             >
-              {theme === 'dark' ? (
-                <Sun className='w-4 h-4 text-muted-foreground' />
+              {mounted && resolvedTheme === 'dark' ? (
+                <Sun className='w-4 h-4 text-foreground' />
               ) : (
-                <Moon className='w-4 h-4 text-muted-foreground' />
+                <Moon className='w-4 h-4 text-foreground' />
               )}
             </button>
 
-            {/* CTA Button */}
             <a
               href={campaign.donationUrl}
-              className='hidden sm:inline-flex items-center justify-center px-4 py-2 bg-accent hover:bg-accent/90 text-white font-semibold rounded-lg transition-colors text-sm'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[44px] px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all active:scale-95 whitespace-nowrap'
             >
-              Support Build
+              Donate
+              <ArrowUpRight className='w-3.5 h-3.5' />
             </a>
 
-            {/* Mobile Menu Button */}
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className='md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-muted transition-colors'
+              type='button'
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              className='md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-border bg-surface hover:bg-muted transition-all active:scale-95'
               aria-label='Toggle menu'
+              aria-expanded={isMenuOpen}
+              aria-controls='mobile-campaign-nav'
             >
-              {isMenuOpen ? (
-                <X className='w-5 h-5' />
-              ) : (
-                <Menu className='w-5 h-5' />
-              )}
+              {isMenuOpen ? <X className='w-5 h-5' /> : <Menu className='w-5 h-5' />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile Drawer */}
         {isMenuOpen && (
-          <div className='md:hidden pb-4 space-y-2'>
+          <nav
+            id='mobile-campaign-nav'
+            aria-label='Mobile navigation'
+            className='md:hidden pb-5 pt-3 border-t border-border space-y-1.5'
+          >
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className='block px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors'
+                className='flex items-center min-h-[46px] px-4 py-2 text-base font-medium text-foreground hover:bg-muted rounded-full transition-colors'
                 onClick={() => setIsMenuOpen(false)}
               >
                 {link.label}
@@ -102,11 +123,15 @@ export function Header() {
             ))}
             <a
               href={campaign.donationUrl}
-              className='block w-full mt-4 px-3 py-2 bg-accent hover:bg-accent/90 text-white font-semibold rounded-lg transition-colors text-sm text-center'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='flex items-center justify-center gap-2 min-h-[48px] w-full mt-3 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base transition-colors'
+              onClick={() => setIsMenuOpen(false)}
             >
-              Support the Build
+              Donate on FundRazr
+              <ArrowUpRight className='w-4 h-4' />
             </a>
-          </div>
+          </nav>
         )}
       </div>
     </header>

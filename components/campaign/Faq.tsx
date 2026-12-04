@@ -1,74 +1,91 @@
 'use client';
 
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { campaign } from '@/config/campaign';
 
 const FAQ_ITEMS = [
   {
-    question: 'Is this an official team or league campaign?',
-    answer: 'No. This is a nonprofit-led, community-powered initiative. It&apos;s not affiliated with any professional sports team or league.',
+    question: 'Is this an official sports team or league campaign?',
+    answer:
+      'No. This is a nonprofit Seattle community fundraiser by New World Kids. It is not affiliated with, sponsored by, or endorsed by any professional sports team, league, or rights holder.',
   },
   {
     question: 'Where does the money go?',
-    answer: 'Donations fund materials, artist compensation, documentation, and the final reveal event. After the auction, 100% of proceeds support New World Kids youth programs.',
+    answer:
+      'Donations on FundRazr and auction proceeds on Zeffy (0% platform fees) fund build materials, local Seattle artist compensation, documentation, and the First 12 project at New World Kids. Gifts are tax-deductible through Humanitarian Social Innovations (501(c)(3), EIN 46-4779591).',
   },
   {
-    question: 'Can I see the build process?',
-    answer: 'Yes! We&apos;ll share behind-the-scenes content, artist stories, and process videos throughout the build on our social channels.',
+    question: 'Why are the Before photos and the After concept shown separately?',
+    answer:
+      'We want supporters and artists to see the real starting Rocky Mountain EDGE 24 unedited, completely separate from our candy-paint and sidecar concept art. Final paint, pinstriping, upholstery, and sidecar metalwork will be crafted by the Seattle artists who join the build.',
   },
   {
-    question: 'How are artists selected?',
-    answer: 'We welcome applications from artists of all experience levels and disciplines. We prioritize those whose vision aligns with the project&apos;s community values.',
+    question: 'How does the Zeffy auction work?',
+    answer:
+      'When the custom build finishes, we will host a Seattle Reveal Night alongside a 7-day online auction on Zeffy. Because Zeffy charges zero platform or card fees for nonprofits, every dollar of the winning bid supports the First 12 project.',
   },
   {
-    question: 'What happens to the bike after the auction?',
-    answer: 'The bike goes to the auction winner. The finished bike will be documented and celebrated as a permanent record of this community collaboration.',
-  },
-  {
-    question: 'How can I stay updated?',
-    answer: 'Follow us on social media and subscribe to our newsletter for project updates, artist spotlights, and event announcements.',
+    question: 'Can I support the auction if I am not bidding on the bike?',
+    answer:
+      'Yes. Alongside the 1-of-1 bike and sidecar auction, we are releasing 50 numbered, artist-signed Exploded-View Art Prints ($75 to $100) on Zeffy at Reveal Night.',
   },
 ];
 
 export function Faq() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className='bg-muted text-foreground py-20 lg:py-28'>
-      <div className='mx-auto max-w-3xl px-6'>
-        <div className='mb-16'>
-          <h2 className='text-4xl lg:text-5xl font-bold mb-4'>Frequently Asked Questions</h2>
-          <p className='text-lg text-muted-foreground'>
-            Have a question not listed? Reach out to us directly.
+    <section id='faq' className='bg-background text-foreground py-20 lg:py-24 border-b border-border'>
+      <div className='mx-auto max-w-3xl px-4 sm:px-6'>
+        <div className='mb-10 space-y-2'>
+          <h2 className='text-3xl sm:text-4xl font-bold tracking-tight'>Common questions</h2>
+          <p className='text-base text-muted-foreground'>
+            Anything else? Email{' '}
+            <a
+              href={`mailto:${campaign.contactEmail}`}
+              className='text-blue-600 dark:text-blue-400 font-semibold hover:underline'
+            >
+              {campaign.contactEmail}
+            </a>
+            .
           </p>
         </div>
 
-        {/* FAQ Items */}
-        <div className='space-y-4'>
-          {FAQ_ITEMS.map((item, index) => (
-            <div
-              key={index}
-              className='border border-border rounded-lg overflow-hidden hover:border-blue-600 transition-colors duration-300'
-            >
-              <button
-                onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                className='w-full flex items-center justify-between p-6 bg-background hover:bg-muted transition-colors duration-300'
+        <div className='space-y-3'>
+          {FAQ_ITEMS.map((item, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div
+                key={item.question}
+                className='rounded-2xl border border-border bg-surface overflow-hidden'
               >
-                <h3 className='text-lg font-semibold text-left'>{item.question}</h3>
-                <span
-                  className={`ml-4 flex-shrink-0 text-blue-600 transition-transform duration-300 ${
-                    openIndex === index ? 'rotate-180' : ''
-                  }`}
+                <button
+                  type='button'
+                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                  aria-expanded={isOpen}
+                  className='w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-muted/50 transition-colors min-h-[56px]'
                 >
-                  ▼
-                </span>
-              </button>
-              {openIndex === index && (
-                <div className='px-6 py-4 bg-muted border-t border-border'>
-                  <p className='text-muted-foreground leading-relaxed'>{item.answer}</p>
-                </div>
-              )}
-            </div>
-          ))}
+                  <span className='text-base sm:text-lg font-semibold text-foreground'>
+                    {item.question}
+                  </span>
+                  <ChevronDown
+                    aria-hidden='true'
+                    className={`w-5 h-5 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className='px-5 sm:px-6 pb-5 pt-1 border-t border-border/70'>
+                    <p className='text-sm sm:text-base text-muted-foreground leading-relaxed'>
+                      {item.answer}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

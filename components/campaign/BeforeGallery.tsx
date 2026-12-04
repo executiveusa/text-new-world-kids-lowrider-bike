@@ -28,7 +28,7 @@ export function BeforeGallery() {
         <div className='mb-16'>
           <h2 className='text-4xl lg:text-5xl font-bold mb-4'>Before: The Story Begins</h2>
           <p className='text-lg text-muted-foreground max-w-2xl'>
-            A mountain bike with local Seattle roots. Now it's the canvas for an extraordinary community transformation. Every detail is documented, every angle tells part of the story.
+            A mountain bike with local Seattle roots. Now it&apos;s the canvas for an extraordinary community transformation. Every detail is documented, every angle tells part of the story.
           </p>
         </div>
 

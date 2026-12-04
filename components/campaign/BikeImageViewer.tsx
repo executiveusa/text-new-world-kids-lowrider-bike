@@ -82,88 +82,75 @@ export function BikeImageViewer() {
     );
   };
 
-  const goToImage = (index: number) => {
-    setCurrentIndex(index);
-  };
-
   return (
-    <div className='w-full space-y-6'>
+    <div className='w-full space-y-5'>
       {/* Main Display */}
-      <div className='relative aspect-square lg:aspect-video bg-muted rounded-xl overflow-hidden border border-border'>
+      <div className='relative aspect-[4/3] lg:aspect-video bg-muted rounded-2xl overflow-hidden border border-border'>
         <Image
           src={BIKE_IMAGES[currentIndex].url}
-          alt={BIKE_IMAGES[currentIndex].caption}
+          alt={`Real Rocky Mountain EDGE 24 — ${BIKE_IMAGES[currentIndex].caption}`}
           fill
-          quality={90}
-          priority
-          className='object-contain p-4 md:p-8'
+          sizes='(max-width: 1024px) 100vw, 1200px'
+          quality={85}
+          className='object-contain p-3 sm:p-6'
         />
+
+        <div className='absolute top-3 left-3 px-3 py-1 rounded-full bg-background/90 backdrop-blur border border-border text-xs font-semibold text-foreground'>
+          Real Workshop Photo • {currentIndex + 1} / {BIKE_IMAGES.length}
+        </div>
 
         {/* Navigation Buttons */}
         <button
+          type='button'
           onClick={goToPrevious}
-          className='absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-background/80 hover:bg-background p-2 rounded-full transition-colors'
+          className='absolute left-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 flex items-center justify-center bg-background/90 hover:bg-background border border-border rounded-full transition-colors'
           aria-label='Previous image'
         >
-          <ChevronLeft className='w-6 h-6 text-foreground' />
+          <ChevronLeft className='w-5 h-5 text-foreground' />
         </button>
 
         <button
+          type='button'
           onClick={goToNext}
-          className='absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-background/80 hover:bg-background p-2 rounded-full transition-colors'
+          className='absolute right-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 flex items-center justify-center bg-background/90 hover:bg-background border border-border rounded-full transition-colors'
           aria-label='Next image'
         >
-          <ChevronRight className='w-6 h-6 text-foreground' />
+          <ChevronRight className='w-5 h-5 text-foreground' />
         </button>
 
         {/* Caption */}
-        <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background/50 to-transparent p-6'>
-          <p className='text-foreground font-semibold text-lg'>
+        <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background/70 to-transparent px-4 sm:px-6 py-4'>
+          <p className='text-foreground font-semibold text-base sm:text-lg'>
             {BIKE_IMAGES[currentIndex].caption}
-          </p>
-          <p className='text-muted-foreground text-sm mt-1'>
-            {currentIndex + 1} of {BIKE_IMAGES.length}
           </p>
         </div>
       </div>
 
-      {/* Helper Text */}
-      <div className='text-center'>
-        <p className='text-sm text-muted-foreground'>
-          Use arrows or swipe to explore different angles
-        </p>
-      </div>
-
       {/* Thumbnail Grid */}
-      <div className='grid grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2'>
+      <div className='grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-15 gap-2'>
         {BIKE_IMAGES.map((image, index) => (
           <button
-            key={index}
-            onClick={() => goToImage(index)}
+            key={image.url}
+            type='button'
+            onClick={() => setCurrentIndex(index)}
             className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${
               index === currentIndex
-                ? 'border-blue-600 ring-2 ring-blue-600'
-                : 'border-border hover:border-foreground/30 dark:hover:border-foreground/20'
+                ? 'border-blue-600 ring-2 ring-blue-600/30'
+                : 'border-border hover:border-foreground/40'
             }`}
             aria-label={`View ${image.caption}`}
+            aria-current={index === currentIndex ? 'true' : undefined}
           >
             <Image
               src={image.url}
               alt={image.caption}
               fill
-              quality={75}
+              sizes='80px'
+              quality={60}
               className='object-cover'
             />
           </button>
         ))}
-      </div>
-
-      {/* 3D Model Coming Soon Card */}
-      <div className='mt-12 p-6 bg-muted border border-border rounded-xl'>
-        <h3 className='text-lg font-semibold text-foreground mb-2'>Interactive Concept Model</h3>
-        <p className='text-muted-foreground'>
-          This is a placeholder concept viewer. A true 3D scan can be added after the finished build is complete.
-        </p>
       </div>
     </div>
   );

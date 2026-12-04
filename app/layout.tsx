@@ -1,17 +1,37 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { Syne, Plus_Jakarta_Sans } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
 import { Header } from '@/components/campaign/Header';
 
+const syne = Syne({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'New World Kids Lowrider Bike Build',
-  description: 'Nonprofit-led Seattle-local campaign landing page.',
+  title: 'New World Kids Lowrider Bike Build | nwkids.org First 12 Project',
+  description:
+    'A real Seattle Rocky Mountain EDGE 24 rebuilt into a candy-painted lowrider with a bolt-on custom sidecar, auctioned on Zeffy (0% fees) to fund nwkids.org and the First 12 project.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang='en' suppressHydrationWarning>
-      <body className='bg-background text-foreground'>
+    <html
+      lang='en'
+      suppressHydrationWarning
+      className={`${syne.variable} ${plusJakarta.variable}`}
+    >
+      <body className='bg-background text-foreground font-sans antialiased selection:bg-blue-600/20 selection:text-blue-600'>
         <ThemeProvider attribute='class' defaultTheme='dark' enableSystem disableTransitionOnChange>
           <Header />
           {children}

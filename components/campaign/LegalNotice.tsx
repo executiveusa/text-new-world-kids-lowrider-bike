@@ -2,7 +2,7 @@
 
 export function LegalNotice() {
   return (
-    <section className='bg-background text-foreground py-16 lg:py-20 border-t border-border'>
+    <section id='legal' className='bg-background text-foreground py-16 lg:py-20 border-t border-border'>
       <div className='mx-auto max-w-4xl px-6'>
         <div className='space-y-8'>
           <div>

@@ -1,30 +1,20 @@
-import { Hero } from "@/components/campaign/Hero";
-import { CampaignStory } from "@/components/campaign/CampaignStory";
-import { BeforeGallery } from "@/components/campaign/BeforeGallery";
-import { TransformationTimeline } from "@/components/campaign/TransformationTimeline";
-import { ConceptGallery } from "@/components/campaign/ConceptGallery";
-import { ArtistCall } from "@/components/campaign/ArtistCall";
-import { DonationPanel } from "@/components/campaign/DonationPanel";
-import { SponsorPanel } from "@/components/campaign/SponsorPanel";
-import { AuctionPreview } from "@/components/campaign/AuctionPreview";
-import { Faq } from "@/components/campaign/Faq";
-import { LegalNotice } from "@/components/campaign/LegalNotice";
-import { SiteFooter } from "@/components/campaign/SiteFooter";
-import { KineticMarquee } from "@/components/cinematic/KineticMarquee";
+import { Hero } from '@/components/campaign/Hero';
+import { RealBikeShowcase } from '@/components/campaign/RealBikeShowcase';
+import { VisionShowcase } from '@/components/campaign/VisionShowcase';
+import { BuildHub } from '@/components/campaign/BuildHub';
+import { AuctionSection } from '@/components/campaign/AuctionSection';
+import { Faq } from '@/components/campaign/Faq';
+import { LegalNotice } from '@/components/campaign/LegalNotice';
+import { SiteFooter } from '@/components/campaign/SiteFooter';
 
 export default function Page() {
   return (
-    <main className="bg-background text-foreground">
+    <main className='bg-background text-foreground'>
       <Hero />
-      <KineticMarquee>LOWRIDER • ART • COMMUNITY • RESTORATION • YOUTH • CRAFT</KineticMarquee>
-      <CampaignStory />
-      <BeforeGallery />
-      <TransformationTimeline />
-      <ConceptGallery />
-      <ArtistCall />
-      <DonationPanel />
-      <SponsorPanel />
-      <AuctionPreview />
+      <RealBikeShowcase />
+      <VisionShowcase />
+      <BuildHub />
+      <AuctionSection />
       <Faq />
       <LegalNotice />
       <SiteFooter />

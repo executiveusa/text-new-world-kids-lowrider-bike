@@ -1,74 +1,66 @@
 'use client';
 
-const CONCEPT_DIRECTIONS = [
-  {
-    title: 'Chrome & Candy',
-    description: 'Polished chrome accents with vibrant candy paint finish',
-    colors: ['#1a1a2e', '#0066ff', '#00d4ff'],
-  },
-  {
-    title: 'Emerald Night',
-    description: 'Deep emerald frame with gold pinstriping and custom details',
-    colors: ['#0a2c1a', '#00d46a', '#ffd700'],
-  },
-  {
-    title: 'Northwest Blue',
-    description: 'Bold Seattle-inspired blue with chrome and pearl accents',
-    colors: ['#001a4d', '#0066ff', '#c0c0c0'],
-  },
-  {
-    title: 'Collector&apos;s Edition',
-    description: 'Premium matte finish with art gallery presentation details',
-    colors: ['#0f0f0f', '#ffffff', '#666666'],
-  },
-];
+import { ExplodedBikeStudio } from './ExplodedBikeStudio';
+import { PAINT_FINISHES } from './Bike3D';
 
 export function ConceptGallery() {
   return (
-    <section className='bg-background text-foreground py-20 lg:py-28'>
-      <div className='mx-auto max-w-7xl px-6'>
-        <div className='mb-16'>
-          <h2 className='text-4xl lg:text-5xl font-bold mb-4'>After: Where the Build Is Headed</h2>
-          <p className='text-lg text-muted-foreground max-w-2xl'>
-            Concept directions showing the potential aesthetic paths for the transformed bike.
+    <section
+      id='vision'
+      className='bg-muted/40 text-foreground py-20 lg:py-28 border-t border-border scroll-mt-16'
+    >
+      <div className='mx-auto max-w-7xl px-4 sm:px-6 space-y-14'>
+        {/* Section Header */}
+        <div className='max-w-3xl'>
+          <div className='inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300 mb-4'>
+            Part 2 — After (Concept Vision, Not Final Artwork)
+          </div>
+          <h2 className='text-3xl sm:text-4xl lg:text-5xl font-bold mb-4'>
+            The Concept Build: Candy Paint, Sidecar &amp; Exploded 3D View
+          </h2>
+          <p className='text-base sm:text-lg text-muted-foreground leading-relaxed'>
+            Slide to take the concept build apart along its mechanical axes, attach or hide the custom lowrider sidecar, and preview candy-paint clearcoat directions. Every part you click shows the Seattle maker skill needed to bring it to life.
           </p>
         </div>
 
-        {/* Concept Cards */}
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-8 mb-12'>
-          {CONCEPT_DIRECTIONS.map((concept, index) => (
-            <div
-              key={index}
-              className='group relative bg-muted border border-border rounded-xl overflow-hidden hover:border-blue-600 transition-all duration-300'
-            >
-              {/* Color Preview */}
-              <div className='h-32 bg-gradient-to-r flex items-center justify-center' style={{
-                backgroundImage: `linear-gradient(135deg, ${concept.colors.join(', ')})`,
-              }}>
-              </div>
+        {/* Interactive 3D Exploded View Studio */}
+        <ExplodedBikeStudio />
 
-              {/* Content */}
-              <div className='p-8'>
-                <h3 className='text-2xl font-semibold mb-3 group-hover:text-blue-600 transition-colors'>
-                  {concept.title}
-                </h3>
-                <p className='text-muted-foreground leading-relaxed mb-6'>{concept.description}</p>
-                <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wider'>
-                  Concept direction, not final artwork
+        {/* Concept Finish Direction Cards */}
+        <div className='space-y-6'>
+          <div>
+            <h3 className='text-2xl sm:text-3xl font-bold mb-2'>Candy Paint &amp; Finish Directions</h3>
+            <p className='text-sm sm:text-base text-muted-foreground'>
+              Potential aesthetic directions—final color, pinstriping, and sidecar trim will be shaped by collaborating Seattle artists and community feedback.
+            </p>
+          </div>
+
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5'>
+            {PAINT_FINISHES.map((concept) => (
+              <div
+                key={concept.id}
+                className='bg-background border border-border rounded-2xl overflow-hidden flex flex-col'
+              >
+                <div
+                  className='h-24 w-full'
+                  style={{ backgroundImage: concept.swatch }}
+                />
+                <div className='p-5 flex-grow flex flex-col justify-between space-y-4'>
+                  <div>
+                    <h4 className='text-lg font-semibold text-foreground mb-1.5'>
+                      {concept.name}
+                    </h4>
+                    <p className='text-sm text-muted-foreground leading-relaxed'>
+                      {concept.description}
+                    </p>
+                  </div>
+                  <p className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground pt-2 border-t border-border'>
+                    Concept direction, not final artwork
+                  </p>
                 </div>
               </div>
-
-              {/* Accent Line */}
-              <div className='absolute bottom-0 left-0 h-1 bg-blue-600 w-full' />
-            </div>
-          ))}
-        </div>
-
-        {/* Community Input Note */}
-        <div className='p-8 bg-muted border border-border rounded-xl'>
-          <p className='text-muted-foreground'>
-            Final direction will be shaped by community feedback, artist input, and New World Kids program vision.
-          </p>
+            ))}
+          </div>
         </div>
       </div>
     </section>
