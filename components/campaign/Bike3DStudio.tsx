@@ -68,6 +68,19 @@ const CAMERA_PRESETS: Record<
   top: { label: 'Top Down', pos: [0.15, 2.45, 0.55], target: [0.0, 0.35, 0.18] },
 };
 
+const PART_CAMERA_FOCUS: Record<
+  string,
+  { pos: [number, number, number]; target: [number, number, number] }
+> = {
+  ASM_Frame: { pos: [0.45, 0.72, 1.65], target: [0.05, 0.55, 0.0] },
+  ASM_ForkBars: { pos: [1.35, 1.05, 1.35], target: [0.42, 0.78, 0.0] },
+  ASM_FrontWheel: { pos: [1.45, 0.48, 1.35], target: [0.58, 0.34, 0.0] },
+  ASM_RearWheel: { pos: [-1.35, 0.52, 1.35], target: [-0.56, 0.36, 0.0] },
+  ASM_Drivetrain: { pos: [0.25, 0.35, 1.35], target: [-0.08, 0.28, 0.05] },
+  ASM_Saddle: { pos: [-0.85, 1.18, 1.35], target: [-0.38, 0.88, 0.0] },
+  ASM_Sidecar: { pos: [1.15, 0.62, 1.48], target: [0.02, 0.36, 0.62] },
+};
+
 const EXPLODE_VECTORS: Record<string, [number, number, number]> = {
   ASM_Frame: [0, 0.08, 0],
   ASM_ForkBars: [0.42, 0.24, 0],
@@ -136,27 +149,30 @@ function CanvasLoader() {
 
 function CameraRig({
   preset,
+  selectedAsm,
   controlsRef,
   reducedMotion,
 }: {
   preset: CameraPresetId;
+  selectedAsm: string | null;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
   reducedMotion: boolean;
 }) {
   const { camera } = useThree();
   const isAnimating = useRef(false);
-  const lastPreset = useRef<CameraPresetId>(preset);
+  const lastKey = useRef<string>(`${preset}|none`);
 
   useEffect(() => {
-    if (lastPreset.current !== preset) {
-      lastPreset.current = preset;
+    const key = `${preset}|${selectedAsm ?? 'none'}`;
+    if (lastKey.current !== key) {
+      lastKey.current = key;
       isAnimating.current = true;
     }
-  }, [preset]);
+  }, [preset, selectedAsm]);
 
   useFrame((_, delta) => {
     if (!isAnimating.current) return;
-    const cfg = CAMERA_PRESETS[preset];
+    const cfg = (selectedAsm && PART_CAMERA_FOCUS[selectedAsm]) || CAMERA_PRESETS[preset];
     const targetPos = new THREE.Vector3(...cfg.pos);
     const targetLook = new THREE.Vector3(...cfg.target);
     const step = reducedMotion ? 1 : Math.min(1, delta * 5.5);
@@ -397,6 +413,7 @@ export function Bike3DStudio() {
 
           <CameraRig
             preset={cameraPreset}
+            selectedAsm={selectedAsm}
             controlsRef={controlsRef}
             reducedMotion={reducedMotion}
           />

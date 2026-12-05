@@ -19,9 +19,22 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://text-new-world-kids-lowrider-bike.vercel.app'),
   title: 'New World Kids Lowrider Bike Build | nwkids.org First 12 Project',
   description:
     'A real Seattle Rocky Mountain EDGE 24 rebuilt into a candy-painted lowrider with a bolt-on custom sidecar, auctioned on Zeffy (0% fees) to fund nwkids.org and the First 12 project.',
+  openGraph: {
+    title: 'First 12 Lowrider Bike Build | New World Kids',
+    description:
+      'One Seattle mountain bike rebuilt into a candy-painted lowrider with a bolt-on custom sidecar to raise $50,000 for nwkids.org and the First 12 project.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'First 12 Lowrider Bike Build | New World Kids',
+    description:
+      'Spin the 360° 3D lowrider + sidecar concept, sponsor a part on FundRazr, or join the 0%-fee Zeffy collector auction.',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
