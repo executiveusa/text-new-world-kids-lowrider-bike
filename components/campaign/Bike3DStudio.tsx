@@ -1,11 +1,19 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import {
+  ContactShadows,
+  Environment,
+  Html,
+  Lightformer,
+  OrbitControls,
+  useGLTF,
+  useProgress,
+} from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { Camera, Layers, RotateCw, Sparkles } from 'lucide-react';
+import { Camera, Layers, RotateCw, Sparkles, Wrench, X } from 'lucide-react';
 
 const MODEL_PATH = '/assets/bike/model/lowrider-sidecar.glb';
 
@@ -60,7 +68,6 @@ const CAMERA_PRESETS: Record<
   top: { label: 'Top Down', pos: [0.15, 2.45, 0.55], target: [0.0, 0.35, 0.18] },
 };
 
-// glTF Y-up explode vectors for each named Blender ASM_* node
 const EXPLODE_VECTORS: Record<string, [number, number, number]> = {
   ASM_Frame: [0, 0.08, 0],
   ASM_ForkBars: [0.42, 0.24, 0],
@@ -70,6 +77,62 @@ const EXPLODE_VECTORS: Record<string, [number, number, number]> = {
   ASM_Saddle: [-0.14, 0.42, 0],
   ASM_Sidecar: [0, 0.02, 0.68],
 };
+
+const PART_SPECS: Record<string, { name: string; craft: string; note: string; sponsor: string }> = {
+  ASM_Frame: {
+    name: '6061 Aluminum Frame',
+    craft: 'Candy Painter & Pinstriper',
+    note: '4-stage alloy prep, metallic basecoat, candy clearcoat, and hand pinstripes.',
+    sponsor: 'Sponsor Paint ($100)',
+  },
+  ASM_ForkBars: {
+    name: 'Springer Fork, Bars & Brakes',
+    craft: 'Chrome Finisher & Mechanic',
+    note: 'Chrome springer coils, sweeping cruiser bars, bullet headlight, and braided cables.',
+    sponsor: 'Sponsor Hardware ($25+)',
+  },
+  ASM_FrontWheel: {
+    name: 'Front 36-Spoke Whitewall',
+    craft: 'Wheel Builder',
+    note: 'Cross-laced chrome spokes, deep rim, disc brake rotor, and whitewall tire.',
+    sponsor: 'Sponsor Spokes ($25)',
+  },
+  ASM_RearWheel: {
+    name: 'Rear Wheel, Fender & Tail Light',
+    craft: 'Wheel Builder & Painter',
+    note: 'Matched rear chrome whitewall, curved candy-painted fender, and ruby tail light.',
+    sponsor: 'Sponsor Spokes ($25)',
+  },
+  ASM_Drivetrain: {
+    name: 'Crankset, Chain & Pedals',
+    craft: 'Seattle Bike Mechanic',
+    note: 'Polished chrome chainring and cranks tuned so the bike rides smoothly.',
+    sponsor: 'Sponsor Tune-Up ($25)',
+  },
+  ASM_Saddle: {
+    name: 'Banana Saddle & Sissy Bar',
+    craft: 'Custom Upholsterer',
+    note: 'Diamond-stitched lowrider saddle and axle-mounted arched chrome sissy bar.',
+    sponsor: 'Sponsor Upholstery ($100)',
+  },
+  ASM_Sidecar: {
+    name: 'Bolt-On Chromoly Sidecar',
+    craft: 'TIG Welder & Upholsterer',
+    note: '3 CNC split clamps (zero aluminum welds), teardrop tub, chrome bumper, and 18" wheel.',
+    sponsor: 'Sponsor Sidecar ($500)',
+  },
+};
+
+function CanvasLoader() {
+  const { progress } = useProgress();
+  return (
+    <Html center>
+      <div className='px-4 py-2 rounded-full bg-black/80 border border-white/15 text-xs font-semibold text-white whitespace-nowrap backdrop-blur'>
+        Loading 3D Model {Math.round(progress)}%
+      </div>
+    </Html>
+  );
+}
 
 function CameraRig({
   preset,
@@ -112,21 +175,31 @@ function CameraRig({
   return null;
 }
 
+function findAssemblyName(object: THREE.Object3D | null): string | null {
+  let curr: THREE.Object3D | null = object;
+  while (curr) {
+    if (curr.name && curr.name.startsWith('ASM_')) return curr.name;
+    curr = curr.parent;
+  }
+  return null;
+}
+
 function BlenderLowriderModel({
   explodeAmount,
   preset,
   showSidecar,
   reducedMotion,
+  onSelectAssembly,
 }: {
   explodeAmount: number;
   preset: CandyPreset;
   showSidecar: boolean;
   reducedMotion: boolean;
+  onSelectAssembly: (asmName: string) => void;
 }) {
   const gltf = useGLTF(MODEL_PATH);
   const sceneClone = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
 
-  // Store original rest positions of each ASM_* group once
   const restPositions = useMemo(() => {
     const map = new Map<string, THREE.Vector3>();
     sceneClone.traverse((child) => {
@@ -137,7 +210,6 @@ function BlenderLowriderModel({
     return map;
   }, [sceneClone]);
 
-  // Dynamically recolor Candy_Paint and Pinstripe_Accent materials on the GLB
   useEffect(() => {
     const candyColor = new THREE.Color(preset.paint);
     const stripeColor = new THREE.Color(preset.pinstripe);
@@ -173,13 +245,11 @@ function BlenderLowriderModel({
     });
   }, [sceneClone, preset]);
 
-  // Toggle ASM_Sidecar visibility
   useEffect(() => {
     const sc = sceneClone.getObjectByName('ASM_Sidecar');
     if (sc) sc.visible = showSidecar;
   }, [sceneClone, showSidecar]);
 
-  // Animate exploded separation smoothly along mechanical axes
   useFrame((_, delta) => {
     const step = reducedMotion ? 1 : Math.min(1, delta * 6.5);
     for (const [name, vec] of Object.entries(EXPLODE_VECTORS)) {
@@ -195,7 +265,21 @@ function BlenderLowriderModel({
     }
   });
 
-  return <primitive object={sceneClone} position={[0, 0.02, showSidecar ? -0.18 : 0]} />;
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    const asm = findAssemblyName(event.object);
+    if (asm && PART_SPECS[asm]) {
+      onSelectAssembly(asm);
+    }
+  };
+
+  return (
+    <primitive
+      object={sceneClone}
+      position={[0, 0.02, showSidecar ? -0.18 : 0]}
+      onClick={handleClick}
+    />
+  );
 }
 
 export function Bike3DStudio() {
@@ -204,6 +288,7 @@ export function Bike3DStudio() {
   const [showSidecar, setShowSidecar] = useState(true);
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('hero');
   const [autoRotate, setAutoRotate] = useState(true);
+  const [selectedAsm, setSelectedAsm] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
@@ -219,16 +304,18 @@ export function Bike3DStudio() {
   }, []);
 
   const currentPaint = CANDY_PRESETS.find((p) => p.id === paintId) ?? CANDY_PRESETS[0];
+  const selectedSpec = selectedAsm ? PART_SPECS[selectedAsm] : null;
 
   return (
     <div className='space-y-5'>
       {/* 360° Interactive Showroom Viewport */}
-      <div className='relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-3xl overflow-hidden border border-white/12 bg-gradient-to-b from-[#0b101b] via-[#090d16] to-[#06080e]'>
+      <div className='relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-3xl overflow-hidden border border-white/12 bg-gradient-to-b from-[#0b101b] via-[#090d16] to-[#06080e] cursor-grab active:cursor-grabbing'>
         <Canvas
           shadows
           dpr={[1, 2]}
           camera={{ position: CAMERA_PRESETS.hero.pos, fov: 36 }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
+          onPointerMissed={() => setSelectedAsm(null)}
         >
           <color attach='background' args={['#080c14']} />
           <ambientLight intensity={0.35} />
@@ -240,7 +327,6 @@ export function Bike3DStudio() {
           />
           <directionalLight position={[-4, 3, -3]} intensity={0.75} color='#93c5fd' />
 
-          {/* Procedural Studio HDRI Softboxes for mirror chrome & wet candy reflections */}
           <Environment resolution={256} frames={1}>
             <Lightformer
               form='rect'
@@ -275,12 +361,16 @@ export function Bike3DStudio() {
             />
           </Environment>
 
-          <Suspense fallback={null}>
+          <Suspense fallback={<CanvasLoader />}>
             <BlenderLowriderModel
               explodeAmount={explodePercent / 100}
               preset={currentPaint}
               showSidecar={showSidecar}
               reducedMotion={reducedMotion}
+              onSelectAssembly={(asm) => {
+                setSelectedAsm(asm);
+                setAutoRotate(false);
+              }}
             />
           </Suspense>
 
@@ -318,11 +408,41 @@ export function Bike3DStudio() {
             360° Interactive Blender 3D Model
           </span>
           <span className='hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-blue-600/90 text-xs font-semibold text-white'>
-            Drag to Rotate • Scroll to Zoom
+            Drag to Spin • Click Any Part
           </span>
         </div>
 
-        {/* Bottom-left Camera Angle Presets */}
+        {/* Floating Clicked-Part Craft Card */}
+        {selectedSpec && (
+          <div className='absolute top-4 right-4 max-w-xs rounded-2xl bg-black/85 border border-white/20 p-4 backdrop-blur-md shadow-xl space-y-2.5'>
+            <div className='flex items-start justify-between gap-2'>
+              <div>
+                <p className='inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-400'>
+                  <Wrench className='w-3 h-3' />
+                  {selectedSpec.craft}
+                </p>
+                <h4 className='text-sm font-bold text-white mt-0.5'>{selectedSpec.name}</h4>
+              </div>
+              <button
+                type='button'
+                onClick={() => setSelectedAsm(null)}
+                aria-label='Close part details'
+                className='w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0'
+              >
+                <X className='w-3.5 h-3.5' />
+              </button>
+            </div>
+            <p className='text-xs text-slate-300 leading-relaxed'>{selectedSpec.note}</p>
+            <a
+              href='#build'
+              className='inline-flex items-center justify-center w-full min-h-[36px] px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors'
+            >
+              {selectedSpec.sponsor}
+            </a>
+          </div>
+        )}
+
+        {/* Bottom Camera Angle Presets & Spin Toggle */}
         <div className='absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none'>
           <div className='inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-black/70 border border-white/15 backdrop-blur pointer-events-auto'>
             <span className='hidden md:inline-flex items-center gap-1 pl-2.5 pr-1 text-[11px] font-semibold text-slate-300'>
@@ -363,7 +483,6 @@ export function Bike3DStudio() {
 
       {/* Controls Bar: Explode Slider + Candy Paint Switcher + Bolt-On Sidecar Toggle */}
       <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 rounded-3xl bg-white/[0.04] border border-white/10 p-5 sm:p-6'>
-        {/* Explode Slider */}
         <div className='lg:col-span-5 space-y-2.5'>
           <div className='flex items-center justify-between gap-2'>
             <label
@@ -398,7 +517,6 @@ export function Bike3DStudio() {
           </div>
         </div>
 
-        {/* Live Candy Paint Switcher */}
         <div className='lg:col-span-4 space-y-2'>
           <p className='text-sm font-semibold text-white flex items-center gap-1.5'>
             <Sparkles className='w-4 h-4 text-blue-400' />
@@ -429,11 +547,15 @@ export function Bike3DStudio() {
           </div>
         </div>
 
-        {/* Detachable Sidecar Toggle */}
         <div className='lg:col-span-3 flex flex-col justify-center gap-2'>
           <button
             type='button'
-            onClick={() => setShowSidecar((prev) => !prev)}
+            onClick={() => {
+              setShowSidecar((prev) => {
+                if (prev && selectedAsm === 'ASM_Sidecar') setSelectedAsm(null);
+                return !prev;
+              });
+            }}
             aria-pressed={showSidecar}
             className={`min-h-[46px] w-full px-5 py-2.5 rounded-full text-sm font-semibold border transition-all active:scale-95 ${
               showSidecar
